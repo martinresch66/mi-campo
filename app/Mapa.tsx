@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { salir } from './acciones';
 
 const USOS: Record<string, string> = { Sembrado: '#f2c14e', Ganadero: '#e07a3f', Pastura: '#7ccf5a', Descanso: '#b9a3d9' };
 const ITEMS: Record<string, [string, string]> = { maiz: ['🌽', 'Maíz'], trigo: ['🌾', 'Trigo'], soja: ['🌱', 'Soja'], girasol: ['🌻', 'Girasol'], vaca: ['🐄', 'Vacas'], oveja: ['🐑', 'Ovejas'], cabra: ['🐐', 'Chivos'], cerdo: ['🐖', 'Cerdos'], caballo: ['🐎', 'Caballos'], gallina: ['🐔', 'Gallinas'], otro: ['📍', 'Otro'] };
@@ -130,21 +131,28 @@ export default function Mapa({ edita, admin }: { edita: boolean; admin: boolean 
   const setCont = (i: number, k: string, v: string) => set('contenido', cont.map((c, j) => (j === i ? { ...c, [k]: v } : c)));
 
   return <div className="app">
-    <style>{`.app{display:flex;flex-direction:column;height:100dvh}.cuerpo{flex:1;display:flex;min-height:0}.cuerpo>div:first-child{flex:1}
+    <style>{`.top{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#2f5d34;color:#fff;flex-wrap:wrap}.marca{font:700 20px Georgia,serif}
+.chips{display:flex;gap:8px;flex:1;flex-wrap:wrap}.chips span{background:rgba(255,255,255,.16);padding:4px 10px;border-radius:99px;font-size:13px}
+.der{display:flex;gap:12px;align-items:center}.der a{color:#fff}.top button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:5px 12px;cursor:pointer}
+.barra{display:flex;gap:6px;padding:8px 14px;flex-wrap:wrap;align-items:center;background:#eef0e6}.barra button,.barra input{padding:6px 10px;border:1px solid #c3c9b4;border-radius:6px;background:#fff;font:inherit;color:#1f2a1c}
+.barra button{cursor:pointer}.barra button.on{background:#2f5d34;color:#fff;border-color:#2f5d34}.aviso{font-size:13px;color:#2f5d34}
+.app{display:flex;flex-direction:column;height:100dvh}.cuerpo{flex:1;display:flex;min-height:0}.cuerpo>div:first-child{flex:1}
 .lado{width:290px;overflow:auto;padding:12px;border-left:1px solid #c3c9b4;background:#eef0e6;color:#1f2a1c}
 .lado label{display:block;font-size:12px;margin-top:8px;font-weight:600}.lado input,.lado select,.lado textarea{width:100%;box-sizing:border-box;padding:6px}
 .fila{display:flex;gap:4px}.et-wrap{overflow:visible}.et{transform:translate(-50%,-50%);text-align:center;white-space:nowrap;color:#fff;font:700 12px system-ui;text-shadow:0 0 3px #000,0 0 3px #000}.ic{font-size:22px;line-height:1.1}.it{font-size:17px;line-height:1.25}.it span{font:700 12px system-ui}
 @media(max-width:700px){.cuerpo{flex-direction:column}.lado{width:auto;max-height:45%;border-left:0;border-top:1px solid #c3c9b4}}`}</style>
-    <nav style={{ display: 'flex', gap: 8, padding: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+    <header className="top">
+      <div className="marca">🌾 Mi campo</div>
+      <div className="chips"><span>Campo <b>{nf(tot.campo)} ha</b></span><span>En lotes <b>{nf(tot.lote)} ha</b></span></div>
+      <div className="der">{admin && <a href="/usuarios">Usuarios</a>}<form action={salir}><button>Salir</button></form></div>
+    </header>
+    <div className="barra">
       <form onSubmit={buscar} style={{ display: 'flex', gap: 4 }}><input name="q" placeholder="Buscar pueblo o ciudad" /><button>Buscar</button></form>
       <button onClick={() => irAlCampo()}>Ir a mi campo</button>
-      {edita && ['campo', 'lote', 'punto'].map(m => <button key={m} onClick={() => elegir(m)}>{modo === m ? '✓ ' : ''}Dibujar {m}</button>)}
+      {edita && ['campo', 'lote', 'punto'].map(m => <button key={m} className={modo === m ? 'on' : ''} onClick={() => elegir(modo === m ? '' : m)}>Dibujar {m}</button>)}
       {modo && modo !== 'punto' && <button onClick={() => ref.current.pts.length > 2 ? guardarFigura(modo, ref.current.pts) : setAviso('Marcá al menos 3 esquinas')}>Cerrar figura</button>}
-      {modo && <button onClick={() => elegir('')}>Cancelar</button>}
-      {admin && <a href="/usuarios">Usuarios</a>}
-      <b>Campo: {nf(tot.campo)} ha · En lotes: {nf(tot.lote)} ha</b>
-      <span>{aviso}</span>
-    </nav>
+      <span className="aviso">{aviso}</span>
+    </div>
     <div className="cuerpo">
       <div ref={div} />
       {sel && <aside className="lado">
