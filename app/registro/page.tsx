@@ -1,10 +1,11 @@
 import bcrypt from 'bcryptjs';
 import { redirect } from 'next/navigation';
 import { signIn } from '../../auth';
-import { db } from '../../lib/db';
+import { db, hayUsuarios } from '../../lib/db';
 
 async function registrar(f: FormData) {
   'use server';
+  if (await hayUsuarios()) redirect('/login');
   const email = String(f.get('email')).toLowerCase(), clave = String(f.get('clave'));
   const sql = db();
   const [existe] = await sql`select 1 from usuarios where email=${email}`;
@@ -15,6 +16,7 @@ async function registrar(f: FormData) {
   await signIn('credentials', { email, clave, redirectTo: '/' });
 }
 export default async function Registro({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  if (await hayUsuarios()) redirect('/login');
   const { error } = await searchParams;
   return <div className="centro"><div className="tarjeta">
     <h1>Crear cuenta</h1><p>Registrá tu campo para empezar.</p>

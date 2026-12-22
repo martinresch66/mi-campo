@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { AuthError } from 'next-auth';
 import { signIn } from '../../auth';
+import { hayUsuarios } from '../../lib/db';
 
 async function entrar(f: FormData) {
   'use server';
@@ -9,6 +10,7 @@ async function entrar(f: FormData) {
 }
 export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
+  const cerrado = await hayUsuarios();
   return <div className="centro"><div className="tarjeta">
     <h1>Mi campo</h1><p>Entrá para ver y manejar tu campo.</p>
     {error && <div className="error">Email o contraseña incorrectos.</div>}
@@ -17,6 +19,6 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <input name="clave" type="password" placeholder="Contraseña" required />
       <button>Entrar</button>
     </form>
-    <a className="otro" href="/registro">¿No tenés cuenta? Crear una</a>
+    {!cerrado && <a className="otro" href="/registro">¿No tenés cuenta? Crear una</a>}
   </div></div>;
 }

@@ -8,3 +8,7 @@ export async function usuario() {
   return u ?? null;
 }
 export const puedeEditar = (rol: string) => ['admin','dueno','encargado'].includes(rol);
+export async function hayUsuarios() {
+  const [r] = await db()`select exists(select 1 from usuarios) as e`;
+  return Boolean(r.e);
+}
