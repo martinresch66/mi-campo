@@ -1,0 +1,15 @@
+:root{--verde:#2f5d34;--fondo:#eef0e6;--tinta:#1f2a1c;--borde:#c3c9b4}
+*{box-sizing:border-box}
+body{background:var(--fondo);color:var(--tinta);min-height:100dvh}
+.centro{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:linear-gradient(rgba(31,42,28,.55),rgba(31,42,28,.55)),url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600') center/cover}
+.tarjeta{background:#fff;border-radius:14px;padding:32px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.tarjeta h1{font:700 28px Georgia,serif;margin:0 0 4px;color:var(--verde)}
+.tarjeta p{margin:0 0 20px;color:#5b6654}
+.tarjeta form{display:flex;flex-direction:column;gap:12px}
+.tarjeta input{padding:12px;border:1px solid var(--borde);border-radius:8px;font-size:16px}
+.tarjeta input:focus{outline:2px solid var(--verde);border-color:var(--verde)}
+.tarjeta button{padding:12px;border:0;border-radius:8px;background:var(--verde);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.tarjeta button:hover{background:#244a29}
+.tarjeta .otro{display:block;text-align:center;margin-top:16px;color:var(--verde);font-weight:600;text-decoration:none}
+.error{background:#fde8e8;color:#9b1c1c;padding:10px;border-radius:8px;margin-bottom:12px;font-size:14px}
