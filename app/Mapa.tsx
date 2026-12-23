@@ -44,7 +44,7 @@ export default function Mapa({ edita, admin }: { edita: boolean; admin: boolean 
       const icos = f.tipo === 'punto' ? `<div class="ic">${(PUNTOS[d.clase] || ['📍'])[0]}</div>` : (d.contenido || []).slice(0, 4).map((c: any) => `<div class="it">${(ITEMS[c.tipo] || ITEMS.otro)[0]} <span>${esc(c.cant)}</span></div>`).join('');
       if (f.tipo !== 'campo' && (icos || d.nombre)) {
         const c = g.getBounds().getCenter();
-        L.marker(c, { interactive: false, icon: L.divIcon({ className: 'et-wrap', iconSize: [0, 0], html: `<div class="et">${icos}<div>${esc(d.nombre)}${f.tipo === 'lote' ? ' · ' + nf(Number(f.ha)) + ' ha' : ''}</div></div>` }) }).addTo(capa);
+        L.marker(c, { interactive: false, icon: L.divIcon({ className: 'et-wrap', iconSize: [0, 0], html: `<div class="et">${icos}<div>${esc(d.nombre)}${f.tipo === 'lote' ? '<span class="ha"> · ' + nf(Number(f.ha)) + ' ha</span>' : ''}</div></div>` }) }).addTo(capa);
       }
     }
     setTot(t);
@@ -72,6 +72,8 @@ export default function Mapa({ edita, admin }: { edita: boolean; admin: boolean 
         if (modo === 'punto') return guardarFigura('punto', [e.latlng]);
         pts.push(e.latlng); temp.clearLayers(); L.polyline(pts, { color: '#fff' }).addTo(temp);
       });
+      const ajustar = () => { const z = map.getZoom(); const el = div.current!; el.style.setProperty('--fs', (z <= 14 ? 9 : z === 15 ? 10 : z === 16 ? 12 : 13) + 'px'); el.classList.toggle('lejos', z < 16); };
+      map.on('zoomend', ajustar); ajustar();
       await cargar();
       if (!irAlCampo()) map.locate({ setView: true, maxZoom: 15 });
     });
@@ -139,8 +141,10 @@ export default function Mapa({ edita, admin }: { edita: boolean; admin: boolean 
 .app{display:flex;flex-direction:column;height:100dvh}.cuerpo{flex:1;display:flex;min-height:0}.cuerpo>div:first-child{flex:1}
 .lado{width:290px;overflow:auto;padding:12px;border-left:1px solid #c3c9b4;background:#eef0e6;color:#1f2a1c}
 .lado label{display:block;font-size:12px;margin-top:8px;font-weight:600}.lado input,.lado select,.lado textarea{width:100%;box-sizing:border-box;padding:6px}
-.fila{display:flex;gap:4px}.et-wrap{overflow:visible}.et{transform:translate(-50%,-50%);text-align:center;white-space:nowrap;color:#fff;font:700 12px system-ui;text-shadow:0 0 3px #000,0 0 3px #000}.ic{font-size:22px;line-height:1.1}.it{font-size:17px;line-height:1.25}.it span{font:700 12px system-ui}
-@media(max-width:700px){.cuerpo{flex-direction:column}.lado{width:auto;max-height:45%;border-left:0;border-top:1px solid #c3c9b4}}`}</style>
+.fila{display:flex;gap:4px}.et-wrap{overflow:visible}.et{transform:translate(-50%,-50%);text-align:center;white-space:nowrap;color:#fff;font-weight:700;font-family:system-ui;font-size:var(--fs,12px);text-shadow:0 0 3px #000,0 0 3px #000}.ic{font-size:1.8em;line-height:1.1}.it{font-size:1.4em;line-height:1.25}.it span{font-weight:700;font-size:.72em}.lejos .ha{display:none}
+@media(max-width:700px){.top{padding:6px 10px;gap:8px}.marca{font-size:16px}.chips span{font-size:11px;padding:2px 8px}.der a,.top button{font-size:13px}
+.barra{flex-wrap:nowrap;overflow-x:auto;padding:6px 10px}.barra form,.barra .aviso{flex:none}.barra button,.barra input{font-size:13px;padding:5px 8px;white-space:nowrap;flex:none}.barra input{width:150px}
+.cuerpo{position:relative}.lado{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:42dvh;border-left:0;border-top:2px solid #2f5d34;z-index:1000}}`}</style>
     <header className="top">
       <div className="marca">🌾 Mi campo</div>
       <div className="chips"><span>Campo <b>{nf(tot.campo)} ha</b></span><span>En lotes <b>{nf(tot.lote)} ha</b></span></div>
